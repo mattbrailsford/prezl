@@ -8,7 +8,7 @@ argument-hint: "[version, e.g. 0.1.0]"
 
 The extension lives at `vscode-extension/` inside the main repo but ships independently of the Tauri app. Tagging `vscode-v*` triggers `.github/workflows/vscode-extension.yml`, which builds the VSIX, attaches it to a GitHub Release, and (only on `workflow_dispatch` with explicit opt-in) publishes to the VS Code Marketplace.
 
-The two release pipelines never collide: the Tauri release skill owns `v*` tags, this one owns `vscode-v*`.
+The two release pipelines never collide: the Tauri release skill owns `v[0-9]*` tags, this one owns `vscode-v*`.
 
 ## Why two skills
 
@@ -53,17 +53,19 @@ The workflow's GitHub Release body is short by default ("VSIX attached. Install 
 
 ```bash
 node .claude/skills/vscode-release/scripts/bump-vscode-version.mjs 0.1.1
-pnpm install
 ```
 
-The script edits only `vscode-extension/package.json`. `pnpm install` refreshes the root lockfile entry for the workspace member.
+The script edits only `vscode-extension/package.json`. The extension is a standalone package, **not** a pnpm workspace member, with its own `vscode-extension/pnpm-lock.yaml`; a version bump does not change the lockfile.
 
 ### 5. Verify locally
 
+Run these in `vscode-extension/`, mirroring CI (which uses pnpm 10; with pnpm 11 locally, prefix with `npx -y pnpm@10` if install complains about ignored build scripts):
+
 ```bash
-pnpm --filter prezl-vscode typecheck
-pnpm --filter prezl-vscode build
-pnpm --filter prezl-vscode exec vsce package --no-dependencies
+cd vscode-extension
+pnpm install --ignore-workspace --frozen-lockfile
+pnpm --ignore-workspace run build
+pnpm --ignore-workspace exec vsce package --no-dependencies
 ```
 
 The `vsce package` step is the fastest reliable smoke test — it runs the same validation the workflow does (manifest fields, license file, repository field, broken activation events). If it produces a `.vsix`, CI almost certainly will too.
@@ -83,7 +85,7 @@ Bump VS Code extension to 0.1.1
 ```
 
 ```bash
-git add vscode-extension/package.json pnpm-lock.yaml
+git add vscode-extension/package.json
 git commit -m "Bump VS Code extension to 0.1.1"
 git push
 ```

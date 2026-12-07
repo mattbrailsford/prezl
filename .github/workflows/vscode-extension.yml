@@ -1,7 +1,7 @@
 name: Release VS Code Extension
 
-# Independent of the Tauri app release. Triggered by `vscode-v*` tags so it
-# never collides with the app's `v*` tag glob in release.yml.
+# Independent of the Tauri app release. Triggered by `vscode-v*` tags; the
+# app's release.yml matches `v[0-9]*` so the two never collide.
 #
 # Tag push: builds the VSIX and attaches it to a GitHub Release. Does NOT
 # publish to the Marketplace — that's a one-way street and we want a human

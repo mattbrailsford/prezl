@@ -3,7 +3,9 @@ name: Release
 on:
   push:
     tags:
-      - 'v*'
+      # 'v[0-9]*', not 'v*': the glob would also match the extension's
+      # 'vscode-v*' tags (they start with "v") and run a doomed app build.
+      - 'v[0-9]*'
   workflow_dispatch:
     inputs:
       tag:
