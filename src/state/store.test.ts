@@ -644,3 +644,87 @@ describe('store — launchedDemosInStage tracking', () => {
     expect(useAppStore.getState().launchedDemosInStage.size).toBe(0)
   })
 })
+
+describe('store — reloadProject (live reload)', () => {
+  const START_VIDEO: VideoDemo = { type: 'video', src: './intro.mp4', autoLaunch: 'start' }
+
+  function talk(opts: { steps?: string[]; files?: Record<string, string> } = {}) {
+    const files = opts.files ?? {
+      'src/a.ts': 'export const a = 1\n',
+      'src/b.ts': 'export const b = 2\n',
+    }
+    const stages: Stage[] = [
+      { id: 'intro', order: 1, open: { file: 'src/a.ts' } },
+      {
+        id: 'build',
+        order: 2,
+        demos: [START_VIDEO],
+        steps: (opts.steps ?? ['one', 'two']).map((id) => ({ id })),
+      },
+    ]
+    const project: PrezlProject = { name: 'Talk', stages, files: Object.keys(files), rootPath: '/talk' }
+    return { project, rawFiles: new Map(Object.entries(files)) }
+  }
+
+  beforeEach(() => {
+    useAppStore.getState().clearProject()
+  })
+
+  it('keeps the screen, tabs and active file, and changes the file contents', () => {
+    const first = talk()
+    useAppStore.getState().setProject(first.project, first.rawFiles, new Set())
+    useAppStore.getState().switchScreen('build.two')
+    useAppStore.getState().closeDemo()
+    useAppStore.getState().openFile('src/b.ts')
+    const before = useAppStore.getState()
+
+    const next = talk({
+      files: { 'src/a.ts': 'export const a = 1\n', 'src/b.ts': 'export const b = 3\n' },
+    })
+    useAppStore.getState().reloadProject(next.project, next.rawFiles, new Set())
+    const after = useAppStore.getState()
+
+    expect(after.currentScreenId).toBe('build.two')
+    expect(after.openTabs).toEqual(before.openTabs)
+    expect(after.activeFile).toBe('src/b.ts')
+    expect(after.rawFiles.get('src/b.ts')).toBe('export const b = 3\n')
+    expect(after.history.length).toBe(before.history.length)
+    expect(after.projectReloadToken).toBe(before.projectReloadToken + 1)
+  })
+
+  it('does not replay an autoLaunch video', () => {
+    const first = talk()
+    useAppStore.getState().setProject(first.project, first.rawFiles, new Set())
+    useAppStore.getState().switchScreen('build.one')
+    useAppStore.getState().closeDemo()
+
+    const next = talk()
+    useAppStore.getState().reloadProject(next.project, next.rawFiles, new Set())
+    expect(useAppStore.getState().demoState.kind).toBe('closed')
+  })
+
+  it('falls back to the first screen of the same stage when the step is gone', () => {
+    const first = talk()
+    useAppStore.getState().setProject(first.project, first.rawFiles, new Set())
+    useAppStore.getState().switchScreen('build.two')
+    useAppStore.getState().closeDemo()
+
+    const next = talk({ steps: ['one', 'renamed'] })
+    useAppStore.getState().reloadProject(next.project, next.rawFiles, new Set())
+    expect(useAppStore.getState().currentScreenId).toBe('build.one')
+    expect(useAppStore.getState().history.every((h) => h.screenId !== 'build.two')).toBe(true)
+  })
+
+  it('drops tabs for files that no longer exist', () => {
+    const first = talk()
+    useAppStore.getState().setProject(first.project, first.rawFiles, new Set())
+    useAppStore.getState().openFile('src/b.ts')
+    expect(useAppStore.getState().activeFile).toBe('src/b.ts')
+
+    const next = talk({ files: { 'src/a.ts': 'export const a = 1\n' } })
+    useAppStore.getState().reloadProject(next.project, next.rawFiles, new Set())
+    const after = useAppStore.getState()
+    expect(after.openTabs).toEqual(['src/a.ts'])
+    expect(after.activeFile).toBe('src/a.ts')
+  })
+})

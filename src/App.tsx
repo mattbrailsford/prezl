@@ -21,6 +21,7 @@ import { useTabShortcuts } from './hooks/useTabShortcuts'
 import { useDeepLink } from './hooks/useDeepLink'
 import { useMouseHistoryNav } from './hooks/useMouseHistoryNav'
 import { useHistoryShortcut } from './hooks/useHistoryShortcut'
+import { useLiveReload } from './hooks/useLiveReload'
 
 export function App() {
   usePreferencesPersistence()
@@ -35,6 +36,7 @@ export function App() {
   useDeepLink()
   useMouseHistoryNav()
   useHistoryShortcut()
+  useLiveReload()
 
   const project = useAppStore((s) => s.project)
   const isRouting = useAppStore((s) => s.isRouting)

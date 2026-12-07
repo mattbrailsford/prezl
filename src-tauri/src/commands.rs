@@ -7,6 +7,8 @@ use tauri::{AppHandle, Manager, State};
 use tauri_plugin_deep_link::DeepLinkExt;
 use thiserror::Error;
 
+use crate::watcher::ProjectWatcher;
+
 #[derive(Default)]
 pub struct ProjectRoot(pub Mutex<Option<PathBuf>>);
 
@@ -87,7 +89,9 @@ fn joined_within_root(root: &Path, rel: &str) -> Result<PathBuf, CommandError> {
 #[tauri::command]
 pub fn load_project(
     path: String,
+    app: AppHandle,
     state: State<ProjectRoot>,
+    watcher: State<ProjectWatcher>,
 ) -> Result<ProjectLoad, CommandError> {
     let root = PathBuf::from(&path);
     if !root.is_dir() {
@@ -103,6 +107,7 @@ pub fn load_project(
     let manifest = fs::read_to_string(&manifest_path)?;
     let canonical = fs::canonicalize(&root)?;
     *state.0.lock().unwrap() = Some(canonical.clone());
+    watcher.watch(&app, &canonical);
     Ok(ProjectLoad {
         root: display_path(&canonical),
         manifest,
@@ -124,7 +129,7 @@ fn display_path(p: &Path) -> String {
     s.into_owned()
 }
 
-const IGNORED_DIR_NAMES: &[&str] = &[
+pub(crate) const IGNORED_DIR_NAMES: &[&str] = &[
     ".git",
     ".svn",
     ".hg",
@@ -163,7 +168,7 @@ pub fn list_project_files(state: State<ProjectRoot>) -> Result<Vec<String>, Comm
 /// `.prezl/` sits at the project root and hosts presentation-only assets
 /// (intros, videos, agendas) that shouldn't appear in the explorer but still
 /// need to be loaded into rawFiles so the renderer can open them.
-const PREZL_ASSETS_DIR: &str = ".prezl";
+pub(crate) const PREZL_ASSETS_DIR: &str = ".prezl";
 
 fn walk(base: &Path, dir: &Path, out: &mut Vec<String>) -> Result<(), CommandError> {
     for entry in fs::read_dir(dir)? {
@@ -188,7 +193,9 @@ fn walk(base: &Path, dir: &Path, out: &mut Vec<String>) -> Result<(), CommandErr
                 continue;
             }
             let full = entry.path();
-            let rel = full.strip_prefix(base).map_err(|e| CommandError::Io(e.to_string()))?;
+            let rel = full
+                .strip_prefix(base)
+                .map_err(|e| CommandError::Io(e.to_string()))?;
             let mut parts: Vec<String> = Vec::new();
             for c in rel.components() {
                 if let Component::Normal(part) = c {
@@ -223,8 +230,9 @@ pub fn read_project_file(
 }
 
 #[tauri::command]
-pub fn close_project(state: State<ProjectRoot>) {
+pub fn close_project(state: State<ProjectRoot>, watcher: State<ProjectWatcher>) {
     *state.0.lock().unwrap() = None;
+    watcher.stop();
 }
 
 /// Filename-based portable detection: if the executable's name contains
@@ -401,8 +409,8 @@ pub fn remember_recent(
         },
     );
     entries.truncate(MAX_RECENTS);
-    let json = serde_json::to_string_pretty(&entries)
-        .map_err(|e| CommandError::Io(e.to_string()))?;
+    let json =
+        serde_json::to_string_pretty(&entries).map_err(|e| CommandError::Io(e.to_string()))?;
     fs::write(&file, json)?;
     Ok(entries)
 }
@@ -429,8 +437,8 @@ pub fn write_preferences(
     preferences: serde_json::Value,
 ) -> Result<(), CommandError> {
     let path = preferences_path(&app)?;
-    let json = serde_json::to_string_pretty(&preferences)
-        .map_err(|e| CommandError::Io(e.to_string()))?;
+    let json =
+        serde_json::to_string_pretty(&preferences).map_err(|e| CommandError::Io(e.to_string()))?;
     fs::write(&path, json)?;
     Ok(())
 }
@@ -444,8 +452,8 @@ pub fn forget_recent(app: AppHandle, path: String) -> Result<Vec<RecentEntry>, C
     let raw = fs::read_to_string(&file)?;
     let mut entries: Vec<RecentEntry> = serde_json::from_str(&raw).unwrap_or_default();
     entries.retain(|e| e.path != path);
-    let json = serde_json::to_string_pretty(&entries)
-        .map_err(|e| CommandError::Io(e.to_string()))?;
+    let json =
+        serde_json::to_string_pretty(&entries).map_err(|e| CommandError::Io(e.to_string()))?;
     fs::write(&file, json)?;
     Ok(entries)
 }

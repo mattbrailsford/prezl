@@ -105,6 +105,11 @@ export function CodeView() {
   // numbers don't, so the manual override survives the shift.
   const fileScreenKey = `${activeFile ?? ''}::${screen?.id ?? ''}`
   const fileStageKey = `${activeFile ?? ''}::${screen?.stageId ?? ''}`
+  // Fold seeding also re-runs after a live reload, since an edit can move or
+  // add fold ranges. The scroll effect keys on fileScreenKey alone, so a
+  // reload never moves the viewport.
+  const projectReloadToken = useAppStore((s) => s.projectReloadToken)
+  const seedKey = `${fileScreenKey}::${projectReloadToken}`
   const [collapsedFolds, setCollapsedFolds] = useState<Set<string>>(new Set())
   const lastSeededScreenKey = useRef<string | null>(null)
   const lastStageKey = useRef<string | null>(null)
@@ -112,12 +117,12 @@ export function CodeView() {
 
   useLayoutEffect(() => {
     if (!rendered) return
-    if (lastSeededScreenKey.current === fileScreenKey) return
+    if (lastSeededScreenKey.current === seedKey) return
     if (lastStageKey.current !== fileStageKey) {
       manuallyExpandedRef.current = new Set()
       lastStageKey.current = fileStageKey
     }
-    lastSeededScreenKey.current = fileScreenKey
+    lastSeededScreenKey.current = seedKey
     const initial = new Set<string>()
     for (const r of rendered.foldRanges) {
       if (!manuallyExpandedRef.current.has(manualKey(r, rendered.originalLineMap))) {
@@ -125,7 +130,7 @@ export function CodeView() {
       }
     }
     setCollapsedFolds(initial)
-  }, [rendered, fileScreenKey, fileStageKey])
+  }, [rendered, seedKey, fileStageKey])
 
   const toggleFold = (range: FoldRange) => {
     if (!rendered) return

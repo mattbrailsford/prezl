@@ -241,6 +241,10 @@ export type Preferences = {
    *  step/reset shortcuts still range freely; this is just the toggle
    *  target. */
   magnifyToggleLevel: number
+  /** Reload the project when its files change on disk, keeping the current
+   *  screen. On by default for authoring; presenters can turn it off so a
+   *  background sync can never touch a live talk. */
+  liveReload: boolean
 }
 
 export const DEFAULT_PREFERENCES: Preferences = {
@@ -252,6 +256,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   cursorSpotlightColor: '#facc15',
   cursorSpotlightSize: 72,
   magnifyToggleLevel: 2,
+  liveReload: true,
 }
 
 export const EXPLORER_MIN_WIDTH = 160

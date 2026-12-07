@@ -455,5 +455,7 @@ load-time error rather than silently reaching outside the project.
   uses, so you can DRY up repeated demo configs if you want.
 - Trailing whitespace / alternate comment styles in YAML are fine; the
   parser is permissive.
-- Changes to `prezl.yaml` require closing and reopening the project to
-  take effect — there's no hot-reload on the manifest.
+- Changes to `prezl.yaml` take effect as soon as you save, along with
+  every other file in the project, while **live reload** is on (Settings →
+  Live reload; on by default). You stay on the same screen. With it off,
+  press `Cmd+R` / `Ctrl+R` to reload by hand.

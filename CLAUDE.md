@@ -333,7 +333,8 @@ src/
                       useRunShortcut (Ctrl+Enter / F5),
                       useReloadShortcut (Cmd+R / Ctrl+R — WKWebView
                       doesn't bind reload natively the way WebView2
-                      does), useTabShortcuts
+                      does), useLiveReload (see "Live reload"),
+                      useTabShortcuts
                       (Ctrl+W close active tab, Ctrl+Home re-apply
                       screen.open — id resolution via the symbol table
                       so it works even when the file is already active;
@@ -536,6 +537,21 @@ handler suppresses saves while a `pendingScrollTop` is in flight, so
 the synthetic restore doesn't immediately overwrite the value it just
 read.
 
+## Live reload
+
+`src-tauri/src/watcher.rs` watches the project root (notify +
+notify-debouncer-mini, 250 ms) from `load_project` until `close_project`,
+filters paths with the walker's rules (`IGNORED_DIR_NAMES`, dotfolders
+except `.prezl/`), and emits `prezl://project-changed`. `useLiveReload`
+re-runs `loadProjectFromDisk` and calls the store's `reloadProject`, which
+keeps the current screen (falling back to the first screen of the same
+stage if a step was renamed away), tabs and active file that still exist,
+history, visited sets and `demoState` (no autoLaunch), and bumps
+`projectReloadToken`. CodeView re-seeds default folds on that token but its
+scroll effect keys on `(file, screen)` only, so a reload never moves the
+viewport. A failed load sets `loadError` and keeps the last good project.
+Gated by the `liveReload` preference (Settings → Live reload).
+
 ## Preferences storage
 
 Persisted to `<config-dir>/preferences.json` via the `read_preferences` /
@@ -550,7 +566,7 @@ Hydrated on mount and debounced-written on change by
 `usePreferencesPersistence`; the shape lives in `Preferences` /
 `DEFAULT_PREFERENCES` in `src/types.ts` (uiScale, explorerCollapsed,
 explorerWidth, explorerHintShown, cursorSpotlight, cursorSpotlightColor,
-cursorSpotlightSize, magnifyToggleLevel). Unknown keys in a persisted file
+cursorSpotlightSize, magnifyToggleLevel, liveReload). Unknown keys in a persisted file
 are spread through harmlessly, so dropping a field (e.g. the old
 `autoRevealActiveFile` orphan) is backward-compatible.
 

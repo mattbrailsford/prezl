@@ -1,5 +1,5 @@
 import { useEffect, useState, type CSSProperties, type ComponentType } from 'react'
-import { MousePointer2, Pipette, ZoomIn } from 'lucide-react'
+import { MousePointer2, Pipette, RefreshCw, ZoomIn } from 'lucide-react'
 import { useAppStore } from '@/state/store'
 
 // Preset halo colours + the canonical labels. The native colour input below
@@ -21,7 +21,7 @@ const SIZE_MAX = 160
 // Section registry. Add an entry here (id + label + icon + panel) and it
 // shows up in the left nav automatically — the scalable shape for new
 // presenter prefs.
-type SectionId = 'cursor' | 'magnifier'
+type SectionId = 'cursor' | 'magnifier' | 'reload'
 const SECTIONS: {
   id: SectionId
   label: string
@@ -30,6 +30,7 @@ const SECTIONS: {
 }[] = [
   { id: 'cursor', label: 'Cursor highlight', icon: MousePointer2, Panel: CursorPanel },
   { id: 'magnifier', label: 'Magnifier', icon: ZoomIn, Panel: MagnifierPanel },
+  { id: 'reload', label: 'Live reload', icon: RefreshCw, Panel: LiveReloadPanel },
 ]
 
 /**
@@ -258,6 +259,31 @@ function MagnifierPanel() {
           ))}
         </select>
       </label>
+    </section>
+  )
+}
+
+function LiveReloadPanel() {
+  const liveReload = useAppStore((s) => s.preferences.liveReload)
+  const setPreferences = useAppStore((s) => s.setPreferences)
+
+  return (
+    <section className="flex flex-col gap-5">
+      <PanelHeader title="Live reload" hint="Cmd/Ctrl+R reloads by hand" />
+
+      <label className="flex items-center gap-2 text-sm text-app">
+        <input
+          type="checkbox"
+          checked={liveReload}
+          onChange={(e) => setPreferences({ liveReload: e.target.checked })}
+        />
+        <span>Reload when project files change</span>
+      </label>
+      <p className="text-xs text-app-muted">
+        Edits to code, markdown or prezl.yaml show up straight away, and you
+        stay on the same screen. Turn this off before a talk if a sync tool
+        might change files in the background.
+      </p>
     </section>
   )
 }

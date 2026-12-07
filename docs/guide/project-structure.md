@@ -83,3 +83,17 @@ resolution.
 
 This keeps each concern where it naturally belongs. The YAML stays small and
 declarative; the code stays readable and refactor-safe.
+
+## Editing while Prezl is open
+
+Prezl watches the project folder. Save a code file, a markdown file or
+`prezl.yaml` and the change shows up straight away, on the screen you were
+already on: tabs, scroll position and visited ticks stay as they were. If a
+save breaks something (half-typed YAML, say), the error overlay shows and the
+last good version stays on screen until the next good save.
+
+Build output, `.git/` and other dotfolders (except `.prezl/`) are ignored, so
+a build or a commit doesn't trigger a reload. To rule out any background
+change during a live talk, turn live reload off under **Settings → Live
+reload**.
+

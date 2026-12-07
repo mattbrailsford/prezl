@@ -131,6 +131,7 @@ video demo modal is open.
 | `Ctrl+Up` / `Ctrl+Down` | Zoom in / out (alternate) |
 | `Ctrl+0` | Reset zoom |
 | `F11` (Win/Linux) / `Fn+F` (Mac) / `⌃⌘F` (Mac) | Toggle fullscreen |
+| `Cmd+R` / `Ctrl+R` | Reload the window. Rarely needed: with live reload on (the default), file changes show up as you save |
 
 Zoom scales both UI chrome (rem-based Tailwind) and the code viewer's
 font together. The current zoom percentage flashes briefly in the

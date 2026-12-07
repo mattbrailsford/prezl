@@ -202,6 +202,10 @@ type AppState = {
    *  activeFile unchanged and the effect doesn't re-fire — this token is the
    *  separate signal that always fires regardless of activeFile equality. */
   explorerRevealToken: number
+  /** Bumped by `reloadProject` (files changed on disk). CodeView keys its
+   *  default-fold seeding on it so edited fold ranges re-apply without the
+   *  scroll position or screen changing. */
+  projectReloadToken: number
 }
 
 /** Pure helper for visited-set transitions. `reset` clears the set first
@@ -338,6 +342,16 @@ type AppActions = {
     initialStageId?: string,
   ) => void
   clearProject: () => void
+  /** Swap in a freshly loaded copy of the open project (files changed on
+   *  disk) while keeping the presenter where they are: same screen (or the
+   *  first screen of the same stage, if the step was renamed away), same
+   *  tabs and active file where they still exist, history and visited
+   *  ticks intact, no demo autoLaunch. */
+  reloadProject: (
+    project: PrezlProject,
+    rawFiles: Map<string, string>,
+    binaryFiles: Set<string>,
+  ) => void
   /** Jump to the first screen of a stage (the stage selector calls this). */
   switchStage: (id: string) => void
   /** Jump to a specific screen by full id ("shell" or "shell.intro"). */
@@ -522,6 +536,7 @@ export const useAppStore = create<AppState & AppActions>((set, get) => {
   launchedDemosInOpen: new Set(),
   launchedDemosInStage: new Set(),
   explorerRevealToken: 0,
+  projectReloadToken: 0,
 
   setProject: (project, rawFiles, binaryFiles, initialStageId) => {
     const screenIndex = buildScreenIndex(project.stages)
@@ -594,6 +609,50 @@ export const useAppStore = create<AppState & AppActions>((set, get) => {
       launchedDemosInStage: initialAutoStart
         ? addLaunchedDemo(new Set(), initialAutoStart)
         : new Set(),
+    })
+  },
+
+  reloadProject: (project, rawFiles, binaryFiles) => {
+    const state = get()
+    const screenIndex = buildScreenIndex(project.stages)
+    const demosById = buildDemoIndex(project.stages)
+    const previous = state.currentScreenId
+      ? state.screenIndex?.byId[state.currentScreenId]
+      : undefined
+    const screen: Screen | null =
+      (state.currentScreenId ? screenIndex.byId[state.currentScreenId] : undefined) ??
+      (previous ? firstScreenOfStage(screenIndex, previous.stageId) : null) ??
+      screenIndex.ordered[0] ??
+      null
+    const visibleFiles = screen
+      ? computeVisibleFiles({
+          files: project.files,
+          rawFiles,
+          binaryFiles,
+          currentScreenId: screen.id,
+          screenIndex,
+        })
+      : []
+    const visible = new Set(visibleFiles)
+    const openTabs = state.openTabs.filter((f) => visible.has(f))
+    const activeFile =
+      state.activeFile && visible.has(state.activeFile)
+        ? state.activeFile
+        : (openTabs[openTabs.length - 1] ?? null)
+    const history = state.history.filter((h) => screenIndex.byId[h.screenId])
+    set({
+      project,
+      rawFiles,
+      binaryFiles,
+      screenIndex,
+      demosById,
+      currentScreenId: screen?.id ?? null,
+      openTabs,
+      activeFile,
+      history,
+      historyIndex: Math.min(state.historyIndex, history.length - 1),
+      loadError: null,
+      projectReloadToken: state.projectReloadToken + 1,
     })
   },
 

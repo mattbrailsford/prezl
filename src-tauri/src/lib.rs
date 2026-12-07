@@ -1,4 +1,5 @@
 mod commands;
+mod watcher;
 
 use commands::ProjectRoot;
 use tauri::{Emitter, Manager};
@@ -98,6 +99,7 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_shell::init())
         .manage(ProjectRoot::default())
+        .manage(watcher::ProjectWatcher::default())
         .invoke_handler(tauri::generate_handler![
             commands::load_project,
             commands::read_project_file,
