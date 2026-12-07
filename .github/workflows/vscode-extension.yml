@@ -125,7 +125,9 @@ jobs:
         run: |
           tag="${{ github.event.inputs.tag || github.ref_name }}"
           if ! gh release view "$tag" >/dev/null 2>&1; then
+            # --latest=false: the repo's "Latest" badge belongs to the app.
             gh release create "$tag" \
+              --latest=false \
               --title "Prezl VS Code Extension ${tag#vscode-}" \
               --notes "VSIX attached. Install via \`code --install-extension prezl-vscode-*.vsix\`." \
               ${{ github.event.inputs.prerelease == 'true' && '--prerelease' || '' }}
