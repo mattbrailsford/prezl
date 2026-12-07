@@ -36,6 +36,17 @@ Bump `vscode-extension/package.json` `version` when shipping a
 user-visible scheme change so the marketplace picks it up via the
 `vscode-v*` release pipeline (see the `vscode-release` skill).
 
+## Companion: Claude Code plugin
+
+`plugins/prezl/` is a Claude Code plugin (listed by the repo-root
+`.claude-plugin/marketplace.json`) shipping the `prezl-author` skill.
+Its `references/scheme.md` is a cheat sheet of the scheme, and
+`scripts/prezl-map.mjs` re-implements selector resolution and directive
+parsing with no dependencies (`scripts/prezl-sync.mjs` mirrors the
+Rust walker's ignore list). A scheme change must update both, and bump
+`plugins/prezl/.claude-plugin/plugin.json` `version`. Check with
+`claude plugin validate .`.
+
 ## Dev commands
 
 - `pnpm tauri dev` — launch app with HMR. First launch compiles Rust (~90s);

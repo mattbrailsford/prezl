@@ -61,8 +61,30 @@ Pre-1.0, but the core experience is in place:
 - Stage **cover** (presenter agenda of files and demos surfaced under the file tree, ticked as they're visited or launched)
 - `prezl://` deep links + back-to-presentation shortcut for slide-deck integration
 - Companion VS Code extension for authoring directives and `prezl.yaml`
+- Claude Code skill that turns a codebase into a staged talk, edits it while you practise, and resyncs it when the source changes
 - Presentation-friendly UI zoom (`Ctrl+=` / `Ctrl+-` / `Ctrl+0`, `Cmd` works too), `Ctrl+E` to hide explorer, `F11` / `Fn+F` / `⌃⌘F` for fullscreen — all persisted across sessions
 - Presentation aids: a cursor highlight halo (`Ctrl+Shift+H`) and an optical magnifier that zooms code and demo videos (`Ctrl+Shift+Z`, edge-pan), configurable from the status-bar settings panel
+
+## Claude Code skill
+
+The `prezl-author` skill helps Claude turn an existing project into a Prezl
+talk: it interviews you for the stages and steps, copies and strips the code,
+adds the directives, and writes `prezl.yaml` and an agenda. Come back later and
+it edits the talk for you, telling you which screens changed. When the source
+project moves on, it finds what changed and proposes updates.
+
+```
+/plugin install prezl --marketplace mattbrailsford/prezl
+```
+
+On older Claude Code versions, add the marketplace first:
+
+```
+/plugin marketplace add mattbrailsford/prezl
+/plugin install prezl@prezl
+```
+
+See [docs/guide/claude-skill.md](docs/guide/claude-skill.md).
 
 ## Getting started (developers)
 

@@ -1,0 +1,17 @@
+{
+  "name": "prezl",
+  "owner": {
+    "name": "Matt Brailsford"
+  },
+  "metadata": {
+    "description": "Claude Code plugins for authoring Prezl code presentations."
+  },
+  "plugins": [
+    {
+      "name": "prezl",
+      "source": "./plugins/prezl",
+      "description": "Turn a codebase into a staged Prezl talk, and keep editing it while you practise.",
+      "category": "productivity"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "name": "prezl",
+  "version": "0.1.0",
+  "description": "Turn a codebase into a staged Prezl talk, and keep editing it while you practise.",
+  "author": {
+    "name": "Matt Brailsford"
+  },
+  "homepage": "https://github.com/mattbrailsford/prezl",
+  "repository": "https://github.com/mattbrailsford/prezl",
+  "license": "ISC",
+  "keywords": ["prezl", "presentation", "talk", "slides", "code"]
+}

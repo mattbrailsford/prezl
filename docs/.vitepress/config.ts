@@ -51,6 +51,7 @@ export default defineConfig({
             { text: 'Markdown rendering', link: '/guide/markdown' },
             { text: 'Multi-project layout', link: '/guide/multi-project' },
             { text: 'VS Code extension', link: '/guide/vscode-extension' },
+            { text: 'Claude Code skill', link: '/guide/claude-skill' },
           ],
         },
         {
