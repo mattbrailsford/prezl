@@ -134,10 +134,31 @@ authoring lines up with what the app actually accepts. Powered by
 the Red Hat YAML extension (declared as a dependency, so it
 installs automatically).
 
+### Problems as you type
+
+Mistakes are underlined while you type, and listed in the Problems panel,
+instead of waiting for Prezl's load overlay (or never showing up at all):
+
+- **Directives** — unknown stage or step ids inside a selector, inverted
+  ranges, an `end` with no open region, `end=<id>` that doesn't match,
+  a region that's never closed, `file=` after code, `label=` without
+  `collapse`, and attributes Prezl would silently ignore (a typo like
+  `colapse`, shown as a warning).
+- **Markdown** — links to files that don't exist, `#id` anchors no
+  `@prezl id=` defines, images that don't resolve, and `demo://` ids
+  that aren't declared in `prezl.yaml`.
+- **`prezl.yaml`** — `open:`, `src:`, `logo:` and `cover:` paths that don't
+  exist, and `demo://` references to unknown demos.
+
+Only files open in the editor are checked. The checks use the saved
+`prezl.yaml`, so save it before expecting selectors in other files to
+pick up a new stage.
+
 ## Configuration
 
 | Setting | Default | What it does |
 | --- | --- | --- |
+| `prezl.diagnostics.enable` | `true` | Underline authoring mistakes as you type. |
 | `prezl.projectFile` | `prezl.yaml` | Workspace-relative path to the project file. Falls back to `prezl.yml` if the configured name isn't found. |
 
 That's the full surface area today. Open an issue if you'd like

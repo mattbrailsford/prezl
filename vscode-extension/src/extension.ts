@@ -12,6 +12,7 @@ import {
 import { PrezlMatchHighlightProvider } from './providers/highlight'
 import { PrezlSelectorCompletionProvider } from './providers/completion'
 import { activateDirectiveDecorations } from './providers/decorations'
+import { PrezlDiagnostics } from './providers/diagnostics'
 import { wrapRegionCommand } from './commands/wrapRegion'
 import {
   StagesTreeProvider,
@@ -61,6 +62,9 @@ export async function activate(
 
   activateDirectiveDecorations(context)
 
+  const diagnostics = new PrezlDiagnostics(directiveIndex)
+  context.subscriptions.push(diagnostics)
+
   const tree = new StagesTreeProvider()
   context.subscriptions.push(
     vscode.window.registerTreeDataProvider('prezl.stages', tree),
@@ -83,16 +87,19 @@ export async function activate(
   yamlWatcher.onDidChange(() => {
     invalidateCache()
     tree.refresh()
+    diagnostics.recheckAll()
   })
   yamlWatcher.onDidCreate(() => {
     invalidateCache()
     void updateContextKey()
     tree.refresh()
+    diagnostics.recheckAll()
   })
   yamlWatcher.onDidDelete(() => {
     invalidateCache()
     void updateContextKey()
     tree.refresh()
+    diagnostics.recheckAll()
   })
   context.subscriptions.push(yamlWatcher)
 

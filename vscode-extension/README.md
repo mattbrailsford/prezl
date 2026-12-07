@@ -26,12 +26,14 @@ and `prezl.yaml`.
   resolved file.
 - JSON Schema validation for `prezl.yaml` (requires the Red Hat YAML
   extension, declared as a dependency).
+- Problems as you type: unknown stage or step ids in selectors, inverted
+  ranges, unbalanced or mismatched `end`, `file=` after code, `label=`
+  without `collapse`, attributes Prezl ignores, and broken file, `#id` and
+  `demo://` links in markdown and `prezl.yaml`. Turn off with
+  `prezl.diagnostics.enable`.
 
 ## Out of scope (planned for later)
 
-- Parser-driven diagnostics (mismatched `end=`, unknown selectors,
-  `label=` without `collapse`). These need the Prezl parser to be shared
-  as a package.
 - Greying out hidden regions per "current screen" — needs a screen
   picker concept inside VS Code.
 - Deep-link integration ("Open in Prezl").

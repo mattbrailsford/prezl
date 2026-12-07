@@ -25,6 +25,12 @@ rejects). Touch points:
   `scanner.ts` parse the same `@prezl` / `@przl` directives as
   `src/project/directiveParser.ts`. New attributes, selector forms, or
   prefixes need updates on both sides.
+- **Diagnostics** — `vscode-extension/src/lint.ts` re-implements the
+  runtime's directive and selector errors (same messages) plus link
+  checks for markdown and `prezl.yaml`; `providers/diagnostics.ts` wires
+  it to open documents. A new attribute goes in its `KNOWN_ATTRS`, a new
+  path-bearing YAML key in `lintManifest`. Its tests
+  (`vscode-extension/src/lint.test.ts`) run in the root `pnpm test`.
 - **Snippets** — `vscode-extension/snippets/prezl.code-snippets` and
   `prezl-block.code-snippets`. If a new directive shape is worth
   authoring, add a snippet too.
