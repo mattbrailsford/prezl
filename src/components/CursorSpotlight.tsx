@@ -24,6 +24,9 @@ import { CURSOR_IDLE_MS } from '@/types'
  * symbol finder, settings) where you're clicking UI and the system cursor is
  * what matters.
  */
+/** A move further than this from the last one is treated as suspect. */
+const JUMP_PX = 150
+
 export function CursorSpotlight() {
   const enabled = useAppStore((s) => s.preferences.cursorSpotlight)
   const color = useAppStore((s) => s.preferences.cursorSpotlightColor)
@@ -43,9 +46,15 @@ export function CursorSpotlight() {
     symbolFinderOpen || settingsOpen || demoKind === 'picker'
   const active = enabled && !utilityModalOpen
 
+  // While the halo is active its own listener owns lastPointer (it filters
+  // stray moves), so the always-on tracker stands down.
+  const activeRef = useRef(active)
+  activeRef.current = active
+
   // Always-on pointer tracker (cheap; this component is permanently mounted).
   useEffect(() => {
     const track = (e: MouseEvent) => {
+      if (activeRef.current) return
       lastPointer.current.x = e.clientX
       lastPointer.current.y = e.clientY
     }
@@ -94,11 +103,73 @@ export function CursorSpotlight() {
     place()
     wake()
 
+    const hide = () => {
+      if (idleTimer.current) {
+        window.clearTimeout(idleTimer.current)
+        idleTimer.current = null
+      }
+      const h = haloRef.current
+      if (h) h.style.opacity = '0'
+    }
+
+    // Edge handling. When the pointer leaves the window the halo should go at
+    // once, not linger until the idle timer. And the webview can fire a stray
+    // mousemove as the pointer crosses the window edge (or the native title
+    // bar), with coordinates that don't match where the cursor really is; if
+    // we followed it the halo would leap somewhere odd. So: off-window
+    // coordinates count as a leave, and after a leave we wait for two moves in
+    // a row before placing and showing the halo again. A real re-entry sends a
+    // steady stream of moves; a stray one doesn't.
+    let outside = false
+    let reentryMoves = 0
+    const isInWindow = (x: number, y: number) =>
+      x >= 0 && y >= 0 && x < window.innerWidth && y < window.innerHeight
+    const leave = () => {
+      outside = true
+      reentryMoves = 0
+      hide()
+    }
+
+    // A stray move can also land inside the window. Real pointer motion is
+    // continuous, so a big leap is held back until the next move lands near
+    // it. A genuine fast flick confirms one event later (a few ms); a lone
+    // stray never confirms and is dropped.
+    let held: { x: number; y: number } | null = null
+    const near = (ax: number, ay: number, bx: number, by: number) =>
+      Math.hypot(ax - bx, ay - by) <= JUMP_PX
+
     const onMove = (e: MouseEvent) => {
-      lastPointer.current.x = e.clientX
-      lastPointer.current.y = e.clientY
+      const x = e.clientX
+      const y = e.clientY
+      if (!isInWindow(x, y)) {
+        held = null
+        leave()
+        return
+      }
+      if (!outside) {
+        const last = lastPointer.current
+        if (!near(x, y, last.x, last.y)) {
+          const confirmed = held && near(x, y, held.x, held.y)
+          if (!confirmed) {
+            held = { x, y }
+            return
+          }
+        }
+      }
+      held = null
+      lastPointer.current.x = x
+      lastPointer.current.y = y
+      if (outside) {
+        reentryMoves += 1
+        if (reentryMoves < 2) return
+        outside = false
+      }
       place()
       wake()
+    }
+    // `mouseout` with no relatedTarget means the pointer left the document.
+    const onOut = (e: MouseEvent) => {
+      if (!e.relatedTarget) leave()
     }
     const onDown = () => {
       const halo = haloRef.current
@@ -113,7 +184,11 @@ export function CursorSpotlight() {
     window.addEventListener('mousemove', onMove)
     window.addEventListener('mousedown', onDown, true)
     window.addEventListener('mouseup', onUp, true)
+    document.addEventListener('mouseout', onOut)
+    window.addEventListener('blur', leave)
     return () => {
+      document.removeEventListener('mouseout', onOut)
+      window.removeEventListener('blur', leave)
       window.removeEventListener('mousemove', onMove)
       window.removeEventListener('mousedown', onDown, true)
       window.removeEventListener('mouseup', onUp, true)
