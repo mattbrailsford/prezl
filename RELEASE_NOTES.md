@@ -1,32 +1,36 @@
-First stable release. Prezl drops the beta suffix — branches-as-stages, inline `@prezl` directives, demos, and the slide-deck deep-link integration are all settled. This release adds live presenter aids (a cursor halo and an optical magnifier) and finishes the demo scrub bar.
+Prezl 0.2.0 adds live reload, so edits to your project show up in the app as you save, and fixes two rough edges in the presenter aids.
 
 ## Highlights
 
-- **Presenter aids: cursor halo + magnifier.** Two live tools layered over the deck, separate from the authored `focus=` / `collapse=` emphasis. The **cursor halo** (`⌃⇧H`) is a Presentify-style dotted ring that follows the mouse, fades on idle, and scales on click — colour and size are tunable. The **magnifier** (`⌃⇧Z`) is a CSS-transform optical zoom that wraps the shell *and* the video modal, so demo playback zooms too; `+`/`−` step the level, `0`/`Esc` reset, and it edge-nudge pans as the cursor approaches a viewport edge. Both are suppressed while a demo modal is up. Colour, size, and default zoom level are edited in a new **Settings** modal (the status-bar gear).
-- **Demo scrub bar.** The video demo modal gets a clean scrub bar — an even-padded pill, drag-to-seek, and a resume reveal so picking up mid-clip lands where you expect.
+- **Live reload.** Prezl now watches the project folder and reloads when a file changes. You stay where you were: same screen, same open tabs and active file, same back/forward history and cover ticks, and the scroll position doesn't move. No demo auto-launches on reload. If a save breaks the project (say, a typo in `prezl.yaml`), the error shows and the last good copy stays loaded until you fix it. On by default; turn it off in **Settings → Live reload** for a live talk.
 
 ## Fixes
 
-- **Demo cue scrub-bar seek and resume reveal.** Seeking via the scrub bar now lands on the right frame, and resuming a paused clip reveals the playhead correctly instead of snapping.
-- **Presentation-mode zoom and video scrubbing snags.** Cleaned up edge cases where the magnifier and the video scrubber fought over pointer state.
+- **Sharp text under the magnifier.** Zoomed-in text was a stretched, blurry bitmap on macOS. It now renders crisply at the real zoom level, including while panning.
+- **Cursor halo at window edges.** The halo no longer lingers after the pointer leaves the window, and no longer jumps around when the pointer is near the edge.
+
+## Internal
+
+- Regression tests for the demo picker, trackpad-pinch zoom, and video scrub maths.
+- New Claude Code plugin (`prezl-author` skill) for authoring Prezl projects with Claude. See the getting-started guide.
 
 ## Companion VS Code extension
 
-No companion extension change in this release. The latest published `prezl-vscode` (0.3.0) remains compatible.
+`prezl-vscode` 0.4.0 shows Prezl authoring problems as you type. It is released separately and works with this version.
 
 ## Install
 
 | Platform | Asset | Notes |
 | --- | --- | --- |
-| Windows | `Prezl_0.1.0_x64-setup.exe` | NSIS installer |
-| Windows (portable) | `Prezl_0.1.0_x64-portable.exe` | Single self-contained exe — drop it anywhere and run, state lives in a `data/` folder next to it |
-| macOS | `Prezl_0.1.0_universal.dmg` | Universal binary (arm64 + x86_64) |
-| Linux | `Prezl_0.1.0_amd64.AppImage` | Portable, no install required |
-| Linux | `Prezl_0.1.0_amd64.deb` / `.rpm` | Distro packages |
+| Windows | `Prezl_0.2.0_x64-setup.exe` | NSIS installer |
+| Windows (portable) | `Prezl_0.2.0_x64-portable.exe` | Single self-contained exe. Drop it anywhere and run; state lives in a `data/` folder next to it |
+| macOS | `Prezl_0.2.0_universal.dmg` | Universal binary (arm64 + x86_64) |
+| Linux | `Prezl_0.2.0_amd64.AppImage` | Portable, no install required |
+| Linux | `Prezl_0.2.0_amd64.deb` / `.rpm` | Distro packages |
 
-The portable Windows exe and the Linux AppImage are the right choice for demoing Prezl on someone else's machine without leaving anything behind. The portable Windows build keys off its filename: keep "portable" in the name and state stays next to the exe; rename it to `Prezl.exe` and it falls back to `%APPDATA%`.
+The portable Windows build keys off its filename: keep "portable" in the name and state stays next to the exe; rename it to `Prezl.exe` and it falls back to `%APPDATA%`.
 
 ## Known limitations
 
-- **Builds are unsigned.** Windows SmartScreen will warn on first run; click *More info → Run anyway*. macOS Gatekeeper will block first launch — right-click the app and choose *Open*, or run `xattr -dr com.apple.quarantine /Applications/Prezl.app`. Developer ID signing + notarization is documented internally and on the near-term roadmap.
+- **Builds are unsigned.** Windows SmartScreen will warn on first run; click *More info → Run anyway*. macOS Gatekeeper will block first launch: right-click the app and choose *Open*, or run `xattr -dr com.apple.quarantine /Applications/Prezl.app`.
 - **No auto-update.** Each release is a fresh download.
