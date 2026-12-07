@@ -513,13 +513,6 @@
     padding: 0.05em 0.4em;
   }
 
-  /* Magnifier wrapper. The transform itself is written inline from
-     ZoomViewport; this just hints the compositor. No transition — pan
-     follows the cursor every mousemove and a transition would make it lag. */
-  .zoom-viewport {
-    will-change: transform;
-  }
-
   /* Cursor spotlight halo. The wrapper owns the cursor-following translate
      (no transition — must track instantly); the inner element owns the
      dotted ring, translucent fill, press-scale and idle-fade. Yellow

@@ -16,6 +16,12 @@ const EDGE_MAX_SPEED = 16
 // would lag the pan behind the cursor.
 const ZOOM_TRANSITION = 'transform 140ms ease'
 
+// How long the view must sit still before we drop the compositor hint and let
+// WebKit re-rasterize the content at the zoomed scale (sharp text). While
+// `will-change: transform` is on, WebKit keeps the layer's bitmap at 1× and
+// just stretches it, which is what made zoomed text look blurry.
+const SETTLE_MS = 180
+
 function clampLevel(v: number): number {
   return Math.max(MIN, Math.min(MAX, Math.round(v * 2) / 2))
 }
@@ -56,6 +62,22 @@ export function ZoomViewport({ children }: { children: ReactNode }) {
     let raf: number | null = null
     let hideTimer: number | null = null
     let transitionTimer: number | null = null
+    let settleTimer: number | null = null
+
+    // Promote the wrapper to its own layer only while the transform is moving
+    // (zoom ease or edge-pan), so motion stays smooth. Once it settles, drop
+    // the hint: WebKit then re-rasterizes at the real scale and text is crisp
+    // instead of a stretched 1× bitmap.
+    const markMoving = () => {
+      const el = wrapRef.current
+      if (el && el.style.willChange !== 'transform') el.style.willChange = 'transform'
+      if (settleTimer) window.clearTimeout(settleTimer)
+      settleTimer = window.setTimeout(() => {
+        settleTimer = null
+        const node = wrapRef.current
+        if (node) node.style.willChange = ''
+      }, SETTLE_MS)
+    }
 
     // Drop the zoom transition so subsequent transform writes (edge-pan) are
     // instant. Safe to call repeatedly.
@@ -82,8 +104,12 @@ export function ZoomViewport({ children }: { children: ReactNode }) {
       if (!el) return
       // Identity (not '') at 1× so a reset animates back to it; an empty
       // string would snap.
+      // Whole-pixel translation: a fractional offset makes the rasterizer
+      // smear every glyph across two device pixels.
       el.style.transform =
-        s === 1 ? 'translate(0px, 0px) scale(1)' : `translate(${tx}px, ${ty}px) scale(${s})`
+        s === 1
+          ? 'translate(0px, 0px) scale(1)'
+          : `translate(${Math.round(tx)}px, ${Math.round(ty)}px) scale(${s})`
     }
 
     const flash = () => {
@@ -117,6 +143,9 @@ export function ZoomViewport({ children }: { children: ReactNode }) {
       if (vx !== 0 || vy !== 0) {
         // Panning has taken over — kill any in-flight zoom ease so the view
         // tracks the edge nudge frame-for-frame.
+        // No markMoving() here on purpose: with the layer hint on, the whole
+        // pan shows the stretched 1× bitmap. Without it WebKit repaints at
+        // the real scale each frame, so text stays sharp while panning.
         clearTransition()
         tx += vx
         ty += vy
@@ -143,6 +172,7 @@ export function ZoomViewport({ children }: { children: ReactNode }) {
       // first so the browser commits the CURRENT transform as the animation's
       // start value, then writing the new transform animates from it.
       const el = wrapRef.current
+      markMoving()
       if (el) {
         el.style.transition = ZOOM_TRANSITION
         void el.offsetWidth
@@ -215,6 +245,7 @@ export function ZoomViewport({ children }: { children: ReactNode }) {
       stopLoop()
       if (hideTimer) window.clearTimeout(hideTimer)
       if (transitionTimer) window.clearTimeout(transitionTimer)
+      if (settleTimer) window.clearTimeout(settleTimer)
     }
   }, [setStatusMessage])
 
