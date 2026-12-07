@@ -4,6 +4,7 @@ import { useAppStore } from '@/state/store'
 import { useVideoCues, type VideoCueEvent } from '@/hooks/useVideoCues'
 import { convertProjectFileSrc } from '@/project/assetSrc'
 import { CURSOR_IDLE_MS } from '@/types'
+import { clampToRange, rangeSpan, timeAtBarX, timeFromDrag } from './scrubMath'
 
 export function VideoDemo() {
   const demo = useAppStore((s) =>
@@ -169,7 +170,7 @@ export function VideoDemo() {
   // the presenter actually sees, not the raw underlying file.
   const rangeStart = demo?.startAt ?? 0
   const rangeEnd = demo?.stopAt ?? duration
-  const span = Math.max(0.0001, rangeEnd - rangeStart)
+  const span = rangeSpan(rangeStart, rangeEnd)
   const progress = Math.max(
     0,
     Math.min(1, (currentTime - rangeStart) / span),
@@ -190,16 +191,16 @@ export function VideoDemo() {
       const track = trackRef.current
       const video = videoRef.current
       if (!track || !video) return
-      const rect = track.getBoundingClientRect()
-      if (rect.width <= 0) return
-      const deltaTime = (deltaPx / rect.width) * span
-      const newTime = Math.max(
+      const t = timeFromDrag(
+        deltaPx,
+        track.getBoundingClientRect().width,
+        anchorTime,
         rangeStart,
-        Math.min(rangeEnd, anchorTime + deltaTime),
+        rangeEnd,
       )
-      video.currentTime = newTime
+      if (t !== null) video.currentTime = t
     },
-    [rangeStart, rangeEnd, span],
+    [rangeStart, rangeEnd],
   )
 
   // Absolute seek to a wall-clock time, clamped to the playable range.
@@ -207,7 +208,7 @@ export function VideoDemo() {
     (t: number) => {
       const video = videoRef.current
       if (!video) return
-      video.currentTime = Math.max(rangeStart, Math.min(rangeEnd, t))
+      video.currentTime = clampToRange(t, rangeStart, rangeEnd)
     },
     [rangeStart, rangeEnd],
   )
@@ -219,12 +220,10 @@ export function VideoDemo() {
     (clientX: number) => {
       const bar = barRef.current
       if (!bar) return
-      const rect = bar.getBoundingClientRect()
-      if (rect.width <= 0) return
-      const frac = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width))
-      seekToTime(rangeStart + frac * span)
+      const t = timeAtBarX(clientX, bar.getBoundingClientRect(), rangeStart, rangeEnd)
+      if (t !== null) seekToTime(t)
     },
-    [rangeStart, span, seekToTime],
+    [rangeStart, rangeEnd, seekToTime],
   )
 
   // Press-and-drag the scrub bar to drag the playhead. Down seeks to the press

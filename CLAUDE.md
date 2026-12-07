@@ -496,6 +496,12 @@ scripts:
 - `src/project/visibleFiles.test.ts` — file-level gate filter
 - `src/state/stageReducer.test.ts` — tab reconciliation
 
+Tests run in Node by default. Component and hook tests that need a DOM
+opt in per file with `// @vitest-environment jsdom` and use
+`@testing-library/react` (see `DemoPicker.test.tsx`, `useUiScale.test.ts`).
+Pull pure maths out of components where possible instead (e.g.
+`demo/scrubMath.ts`).
+
 See `docs/internal/code-viewer.md` for the deep dive on tokenization,
 folding mechanics, the full scroll-priority chain, fold auto-expansion
 on jumps, and flash WAAPI details.
