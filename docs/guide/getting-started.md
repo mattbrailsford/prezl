@@ -77,6 +77,19 @@ Once Prezl is running:
 3. Use the stage dropdown or press **Space / PageDown** to step through
    stages. **Shift+Space / PageUp** goes back.
 
+## Let Claude build it for you
+
+Already have a project you want to present? The Prezl plugin for
+[Claude Code](https://claude.com/claude-code) turns it into a staged talk:
+give it your sections and it works out the story, strips the code, adds the
+directives, and writes `prezl.yaml`. Install it from Claude Code:
+
+```
+/plugin install prezl --marketplace mattbrailsford/prezl
+```
+
+See [Claude Code skill](./claude-skill) for what it does and how to use it.
+
 That's it. Keep reading for:
 
 - [Project structure](./project-structure) — what goes in `prezl.yaml`
@@ -87,3 +100,5 @@ That's it. Keep reading for:
 - [Symbol navigation](./symbol-navigation) — clickable jumps and `Ctrl+T`
 - [VS Code extension](./vscode-extension) — directive colouring, snippets,
   and stages tree while authoring
+- [Claude Code skill](./claude-skill) — build, edit and resync a talk with
+  Claude

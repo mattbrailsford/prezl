@@ -17,6 +17,15 @@ On older Claude Code versions, add the marketplace first:
 /plugin install prezl@prezl
 ```
 
+Or from a terminal:
+
+```
+claude plugin marketplace add mattbrailsford/prezl
+claude plugin install prezl@prezl
+```
+
+To get updates later, run `/plugin marketplace update prezl`.
+
 ## Setting up a talk
 
 Point Claude at the project you want to present and give it the top-level
