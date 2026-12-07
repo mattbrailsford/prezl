@@ -9,7 +9,7 @@ The talk copy exists to be read on a projector, not built. Every line on screen 
 
 ## Files
 
-**Copy** the files the reveal table names.
+**Copy** the files the code-per-screen list names.
 
 **Also copy** a few untouched files that make the project feel real: entry points, views, styles, config. They need no directives; they are scenery. A talk with only the files being discussed looks fake.
 

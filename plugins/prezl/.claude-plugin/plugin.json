@@ -1,6 +1,6 @@
 {
   "name": "prezl",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Turn a codebase into a staged Prezl talk, and keep editing it while you practise.",
   "author": {
     "name": "Matt Brailsford"

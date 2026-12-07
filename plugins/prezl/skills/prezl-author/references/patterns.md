@@ -1,6 +1,6 @@
 # Layering patterns
 
-Each row of the talk plan's reveal table should map to one of these patterns. Examples use a talk with screens `intro`, `build.model`, `build.api`, `build.tools`, `agents`, `ship`.
+Each line of the talk plan's code-per-screen list should map to one or more of these patterns. Examples use a talk with screens `intro`, `build.model`, `build.api`, `build.tools`, `agents`, `ship`.
 
 ## Talk shape
 
